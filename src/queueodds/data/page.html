@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>queueodds</title>
+<style>
+:root{--ink:#10231b;--soft:#51635a;--line:#d5dfd9;--g:#0a7f4f;--v:#8a3ea8;--w:#dfe6e2;--y:#ffd84a}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:17px/1.5 "Trebuchet MS","Gill Sans",Verdana,sans-serif}
+header{background:var(--y);padding:40px 24px 34px}.in{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(31px,5vw,54px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em;max-width:17em}
+h2{font-size:25px;line-height:1.2;margin:0 0 8px}p{margin:0 0 12px;max-width:41em}.soft{color:var(--soft)}
+main{padding:36px 24px 10px}
+.strip{display:flex;height:34px;gap:2px;margin:20px 0 8px}.strip i{display:block}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:15.5px}.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--c);border:1px solid #0003}
+.calc{display:grid;grid-template-columns:330px 1fr;gap:44px;margin:26px 0 60px}
+label{display:grid;grid-template-columns:1fr auto;font-size:15.5px;margin-bottom:16px}label b{font-variant-numeric:tabular-nums}
+input,select{grid-column:1/3;width:100%;accent-color:var(--g);height:28px;margin:4px 0 0}select{font:inherit;font-size:15.5px;height:40px;border:1px solid #8ba097;background:#fff;color:var(--ink);padding:0 8px;border-radius:4px}
+input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.now{display:flex;gap:34px;margin-bottom:12px}.now div{font-size:15px;color:var(--soft)}.now b{display:block;font-size:46px;line-height:1.05;color:var(--ink);letter-spacing:-.03em}
+svg{width:100%;height:auto;display:block}svg text{font:14px "Trebuchet MS",sans-serif;fill:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:30px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:400;color:var(--soft)}
+footer{border-top:4px solid var(--y);margin-top:46px;padding:18px 0 30px;font-size:14.5px;color:var(--soft)}
+@media(max-width:800px){header{padding:28px 16px 24px}main{padding:26px 16px 8px}.calc,.two{grid-template-columns:1fr;gap:26px}.now{gap:22px}.now b{font-size:37px}}
+</style></head><body>
+<header><div class="in"><h1>Most power projects that ask to join the grid never do</h1><p id="lead"></p></div></header>
+<main><div class="in">
+<div class="strip" id="strip" role="img"></div><div class="key" id="key"></div>
+<h2 style="margin-top:52px">What are the odds for one project?</h2>
+<p class="soft">Describe a made-up project. The chart shows where it may stand over the next five years.</p>
+<div class="calc"><form id="f"></form><div><div class="now"><div><b id="b"></b>built</div><div><b id="w"></b>still waiting</div><div><b id="x"></b>withdrawn</div></div><svg viewBox="0 0 640 330" id="c" role="img" aria-label="Chance of being built, waiting or withdrawn over five years"></svg><p class="soft" style="font-size:15px;margin-top:8px">Neighbouring projects are held at typical values.</p></div></div>
+<h2>Waiting time says almost as much as everything else</h2>
+<p id="find"></p>
+<div class="two"><div><h3 style="margin:0 0 4px">Against waiting time alone</h3><p class="soft" style="font-size:15px">AUC: how often it ranks the right project first. 0.5 is a coin toss. Brier: error of the chances, lower is better.</p><table id="t"></table></div>
+<div><h3 style="margin:0 0 4px">Do the chances hold up?</h3><p class="soft" style="font-size:15px">Test projects in five equal groups, by chance of being built.</p><table id="k"></table></div></div>
+<footer><p>Source: California ISO public queue report. Test results are recorded from a run on that file. The project in the calculator is made up, and no real project is scored on this page.</p><p>Not financial advice. The California ISO does not endorse this page.</p></footer>
+</div></main><script>
+const D=/*DATA*/null,R=D.r,M=D.m,$=i=>document.getElementById(i),pc=(x,d=0)=>(100*x).toFixed(d)+'%';
+const q=R.requests,L=R.left_out_for_missing_dates,built=q.operating+L.operating,gone=q.withdrawn+L.withdrawn,all=built+gone+q.active,fm=n=>n.toLocaleString('en-US');
+$('lead').textContent=`California's grid operator lists ${fm(all)} requests to connect. ${fm(gone)} were withdrawn. ${fm(built)} were built. This tool estimates the odds for the ones still waiting.`;
+const P=[['built','Built',built,'var(--g)'],['active','Still waiting',q.active,'var(--w)'],['gone','Withdrawn',gone,'var(--v)']];
+$('strip').innerHTML=P.map(p=>`<i style="flex:${p[2]};background:${p[3]}" title="${p[1]}: ${fm(p[2])}"></i>`).join('');$('strip').setAttribute('aria-label',P.map(p=>p[1]+' '+p[2]).join(', '));
+$('key').innerHTML=P.map(p=>`<span style="--c:${p[3]}">${p[1]}: ${fm(p[2])}</span>`).join('');
+const range=(i,t,a,b,s,v)=>`<label for="${i}"><span>${t}</span><b id="${i}v"></b><input id="${i}" type="range" min="${a}" max="${b}" step="${s}" value="${v}"></label>`,pick=(i,t,o)=>`<label for="${i}"><span>${t}</span><select id="${i}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>`;
+$('f').innerHTML=range('age','Years already waiting',0,12,.5,3)+range('lead0','Years asked for at the start',1,10,.5,D.start.lead)+range('mw','Size',5,1000,5,D.start.mw)+pick('tech','Technology',[['solar','Solar'],['wind','Wind'],['battery','Battery only'],['gas','Natural gas'],['other','Other']])+pick('ut','Utility area',[['PGAE','PG&E'],['SCE','SCE'],['SDGE','SDG&E'],['x','Other']]);
+const sig=z=>1/(1+Math.exp(-z)),sc=(m,x)=>sig(m.bias+x.reduce((a,v,i)=>a+m.weight[i]*((v===null?m.fill[i]:v)-m.mean[i])/m.scale[i],0));
+function vec(age){const l=+$('lead0').value,t=$('tech').value,u=$('ut').value,o=c=>c?1:0;return[age,age*age,o(age<1),Math.log1p(+$('mw').value),o(t=='solar'),o(t=='wind'),o(t=='gas'),o(t=='battery'),1,0,l,o(age>l),Math.log(D.start.kv),o(u=='PGAE'),o(u=='SCE'),o(u=='SDGE'),...D.crowd]}
+function go(){const a=+$('age').value;$('agev').textContent=a;$('lead0v').textContent=$('lead0').value;$('mwv').textContent=$('mw').value+' MW';
+let b=0,g=0,l=1;const pts=[[0,0]];for(let k=0;k<R.years;k++){const x=vec(a+k);let p=sc(M.built,x),r=sc(M.withdrawn,x);const s=Math.max(1,p+r);p/=s;r/=s;b+=l*p;g+=l*r;l*=1-p-r;pts.push([b,g])}
+$('b').textContent=pc(b);$('x').textContent=pc(g);$('w').textContent=pc(l);
+const X=i=>44+i*116,Y=v=>10+280*(1-v),up=pts.map((p,i)=>`${X(i)},${Y(p[0])}`).join(' '),dn=pts.map((p,i)=>`${X(i)},${Y(1-p[1])}`).join(' ');
+$('c').innerHTML=`<rect x="44" y="10" width="580" height="280" fill="#dfe6e2"/><polygon points="${up} 624,290 44,290" fill="#0a7f4f" stroke="#fff" stroke-width="2"/><polygon points="${dn} 624,10 44,10" fill="#8a3ea8" stroke="#fff" stroke-width="2"/>`+[0,.5,1].map(v=>`<text x="38" y="${Y(v)+5}" text-anchor="end">${pc(v)}</text>`).join('')+pts.map((p,i)=>`<text x="${X(i)}" y="312" text-anchor="${i==0?'start':i==5?'end':'middle'}">${i?i+(i==1?' year':''):'now'}</text><rect x="${X(i)-58}" y="10" width="116" height="280" fill="transparent"><title>After ${i} years: built ${pc(p[0])}, withdrawn ${pc(p[1])}, waiting ${pc(1-p[0]-p[1])}</title></rect>`).join('')
++(l>.09?`<text x="334" y="${Y((pts[2][0]+pts[3][0])/4+(2-pts[2][1]-pts[3][1])/4)+5}" text-anchor="middle">still waiting</text>`:'')+(g>.12?`<text x="612" y="32" text-anchor="end" style="fill:#fff">withdrawn</text>`:'')+(b>.1?`<text x="612" y="281" text-anchor="end" style="fill:#fff">built</text>`:'')}
+$('f').addEventListener('input',go);go();
+const O=R.operating,W=R.withdrawn,wt='waiting time only',n=R.tests.reduce((a,t)=>a+t.waiting,0),f3=v=>v.toFixed(3);
+$('find').textContent=`We hid the future on two dates, ${R.tests.map(t=>t.day.slice(0,4)).join(' and ')}, and forecast ${n} waiting projects five years ahead. Adding technology, size, place and neighbours to the waiting time barely helped. The public list does not hold the study costs that developers see, and those may matter more.`;
+$('t').innerHTML='<tr><th></th><th>queueodds</th><th>Waiting time</th></tr>'+[['AUC, built',O,'auc'],['Brier, built',O,'brier'],['AUC, withdrawn',W,'auc'],['Brier, withdrawn',W,'brier']].map(([t,o,k])=>`<tr><td>${t}</td><td>${f3(o.ways.model[k])}</td><td>${f3(o.ways[wt][k])}</td></tr>`).join('');
+$('k').innerHTML='<tr><th>Group</th><th>Average chance</th><th>Built</th></tr>'+O.calibration.map((c,i)=>`<tr><td>${['Lowest fifth','Second','Middle','Fourth','Highest fifth'][i]}</td><td>${pc(c[0])}</td><td>${pc(c[1])}</td></tr>`).join('');
+</script></body></html>
